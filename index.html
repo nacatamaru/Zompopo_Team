@@ -1,20 +1,155 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Juego Educativo de Dibujo</title>
-    <!-- Aquí conectamos el archivo CSS -->
+    <title>Zompopo_Team</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <div id="game-container">
 
-    <!-- Aquí irá el contenido de tu juego (Menú, Niveles, etc.) -->
-    <div id="app">
-        <h1>¡Hola Mundo! El proyecto está listo.</h1>
+        <!-- PASO 1: Selecciona Tu Modalidad (Foto 3) -->
+        <section id="screen-modality" class="screen active sky-bg">
+            <!-- Nubes de fondo -->
+            <div class="cloud cloud-1"></div>
+            <div class="cloud cloud-2"></div>
+            <div class="cloud cloud-3"></div>
+            <div class="cloud cloud-4"></div>
+
+            <h1 class="pixel-title">selecciona tu modalidad</h1>
+
+            <div class="menu-buttons-vertical">
+                <button class="btn-pixel-pill" data-modality="primaria">Primaria</button>
+                <button class="btn-pixel-pill" data-modality="secundaria">Secundaria</button>
+            </div>
+
+            <img src="Assets/Sprite-0002-frame0.png" class="mascot-center" alt="Judd">
+
+            <!-- Elementos decorativos del suelo -->
+            <div class="ground-decor bush-left"></div>
+            <div class="ground-decor tree-left"></div>
+            <div class="ground-decor log-right"></div>
+            <div class="ground-block"></div>
+        </section>
+
+        <!-- PASO 2: ¿Qué te gustaría hacer? (Foto 5) -->
+        <section id="screen-activity" class="screen sky-bg">
+            <button class="btn-home-top" data-target-screen="screen-modality">🏠</button>
+
+            <div class="cloud cloud-1"></div>
+            <div class="cloud cloud-2"></div>
+            <div class="cloud cloud-3"></div>
+
+            <h1 class="pixel-title">¿Qué te gustaría hacer?</h1>
+
+            <div class="activity-grid">
+                <button class="btn-pixel-pill" data-activity="colorear">Colorear</button>
+                <button class="btn-pixel-pill" data-activity="videos">Ver Videos</button>
+                <button class="btn-pixel-pill span-2" data-activity="manualidades">Hacer manualidades</button>
+            </div>
+
+            <img src="Assets/Sprite-0002-frame0.png" alt="Juddenito">
+
+            <div class="ground-decor tree-left"></div>
+            <div class="ground-decor bush-right"></div>
+            <div class="ground-block"></div>
+        </section>
+
+        <!-- PASO 3: Mapa de Niveles (Foto 1) -->
+        <section id="screen-map" class="screen map-bg">
+            <button class="btn-home-top" data-target-screen="screen-activity">🏠</button>
+
+            <!-- Decoraciones del mapa -->
+            <div class="map-decor decor-tree-1"></div>
+            <div class="map-decor decor-tree-2"></div>
+
+            <div id="player-sprite">
+                <img src="Assets/Sprite-0002-frame0.png" alt="Player">
+            </div>
+
+            <!-- Camino S-Curve -->
+            <div class="road-path">
+                <div class="node-badge node-inicio" data-level="1">Inicio</div>
+                <div class="node-box node-q1" data-level="1">?</div>
+                <div class="node-box node-q2" data-level="2">?</div>
+                <div class="node-box node-q3" data-level="3">?</div>
+                
+                <div class="mascot-end-node">
+                    <img src="Assets/Sprite-0002-frame0.png" alt="Juddenito">
+                    <div class="speech-bubble">Proximamente...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PASO 4: Trivia (Foto 4) -->
+        <section id="screen-trivia" class="screen dark-green-bg">
+            <header class="level-bar">
+                <span class="logo-badge">logo</span>
+                <h2>NIVEL 2</h2>
+                <button class="btn-home-icon" data-target-screen="screen-map">🏠</button>
+            </header>
+
+            <div class="trivia-layout">
+                <!-- Tarjeta de la Situación con Imagen -->
+                <div class="situation-box">
+                    <img src="Assets/foto_juego.png" class="situation-img" alt="Situación">
+                    <div class="situation-text">
+                        <h3>¿Qué deberías hacer en esta situación?</h3>
+                        <p>Una mujer está siendo acosada por un hombre. A pesar de que ella le ha pedido que se aleje, él continúa acercándose e intenta tocarla sin su consentimiento.</p>
+                    </div>
+                </div>
+
+                <!-- Opciones A, B, C, D -->
+                <div class="options-container">
+                    <button class="btn-option" data-correct="false">
+                        <strong>A.</strong> Ignorar la situación porque es un problema entre ellos.
+                    </button>
+                    <button class="btn-option" data-correct="false">
+                        <strong>B.</strong> Grabar la situación y compartir el video en redes sociales.
+                    </button>
+                    <button class="btn-option" data-correct="true">
+                        <strong>C.</strong> Acercarme de manera segura, pedir ayuda a otras personas o llamar a las autoridades para apoyar a la mujer y detener el acoso.
+                    </button>
+                    <button class="btn-option" data-correct="false">
+                        <strong>D.</strong> Decirle a la mujer que probablemente está exagerando la situación.
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PASO 5: Colorear / Dibujo (Foto 2) -->
+        <section id="screen-draw" class="screen dark-green-bg">
+            <header class="level-bar">
+                <span class="logo-badge">logo</span>
+                <h2>NIVEL 3</h2>
+                <button class="btn-home-icon" data-target-screen="screen-map">🏠</button>
+            </header>
+
+            <div class="draw-layout">
+                <!-- Canvas / Pixel Art Izquierda -->
+                <div class="canvas-card">
+                    <canvas id="pixel-canvas" width="320" height="320"></canvas>
+                </div>
+
+                <!-- Panel Derecho: Paleta + Biografía -->
+                <div class="draw-panel">
+                    <h3>Paleta de colores</h3>
+                    <div class="palette-container">
+                        <!-- La paleta de 64 colores se generará aquí con JavaScript -->
+                    </div>
+
+                    <div class="biography-card">
+                        <p><strong>Josefa Toledo de Aguerri</strong> dedicó gran parte de su vida a la enseñanza y a la defensa de los derechos de las mujeres. Durante una época en la que las mujeres tenían pocas oportunidades de estudiar y participar en la vida pública, promovió cambios que permitieran una educación más accesible e inclusiva.</p>
+                        <img src="Assets/Sprite-0002-frame0.png" class="mascot-mini-bio" alt="Juddenito">
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </div>
 
-    <!-- Aquí conectamos el archivo JavaScript (siempre va al final del body) -->
     <script src="script.js"></script>
 </body>
 </html>
