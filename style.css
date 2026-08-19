@@ -25,21 +25,17 @@ body {
     margin: 0;
     padding: 0;
     background-color: var(--color-background);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
 }
 
 #game-container {
-    width: 850px;
-    height: 520px;
+    width: 100vw;
+    height: 100vh;
     position: relative;
-    border: 4px solid #000;
-    border-radius: 8px;
     overflow: hidden;
     background: var(--color-sky);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
 .screen {
@@ -79,34 +75,34 @@ body {
 
 .cloud-1 {
     background-image: url('Assets/nube_grande.png');
-    width: 150px;
-    height: 65px;
-    top: 10px;
-    left: 12px;
+    width: 12vw;
+    height: 12vh;
+    top: 2%;
+    left: 1.5%;
 }
 
 .cloud-2 {
     background-image: url('Assets/nube_chica.png');
-    width: 140px;
-    height: 62px;
-    top: 95px;
-    left: 160px;
+    width: 11vw;
+    height: 12vh;
+    top: 18%;
+    left: 19%;
 }
 
 .cloud-3 {
     background-image: url('Assets/nube_grande.png');
-    width: 190px;
-    height: 55px;
-    top: 55px;
-    left: 370px;
+    width: 15vw;
+    height: 10vh;
+    top: 10%;
+    left: 43%;
 }
 
 .cloud-4 {
     background-image: url('Assets/nube_chica.png');
-    width: 150px;
-    height: 65px;
-    top: 100px;
-    left: 610px;
+    width: 12vw;
+    height: 12vh;
+    top: 19%;
+    left: 72%;
 }
 
 .dark-green-bg {
@@ -124,8 +120,8 @@ body {
 /* TITULO ESTILO FIGMA */
 .pixel-title {
     color: var(--color-text-light);
-    font-size: 2.3rem;
-    margin-top: 175px;
+    font-size: clamp(1.8rem, 3vw, 3rem);
+    margin-top: 30vh;
     letter-spacing: 1px;
     text-shadow: 2px 2px 0px var(--color-text-shadow);
     font-weight: normal;
@@ -155,7 +151,7 @@ body {
     border: none;
     border-radius: 30px;
     padding: 14px 60px;
-    font-size: 1.9rem;
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
     font-weight: bold;
     color: var(--color-text-dark);
     cursor: pointer;
@@ -182,8 +178,8 @@ body {
 .mascot-center {
     width: 60px;
     position: absolute;
-    bottom: 56px;
-    left: 290px;
+    bottom: 9.5%;
+    left: 34%;
     image-rendering: pixelated;
     z-index: 4;
 }
@@ -192,10 +188,10 @@ body {
     position: absolute;
     bottom: 0;
     width: 100%;
-    height: 56px;
-    background-image: url('Assets/pasto.png');
+    height: 10%;
+    background-image: url('Assets/pasto uno-frame0.png');
     background-repeat: repeat-x;
-    background-size: 128px 56px;
+    background-size: auto 100%;
     background-position: bottom left;
     image-rendering: pixelated;
     z-index: 2;
@@ -203,39 +199,40 @@ body {
 
 .ground-decor {
     position: absolute;
-    bottom: 56px;
+    bottom: 9.5%;
     background-repeat: no-repeat;
     background-size: contain;
+    background-position: bottom center;
     image-rendering: pixelated;
     z-index: 3;
 }
 
 .ground-decor.tree-left {
     background-image: url('Assets/arbol1.png');
-    width: 150px;
-    height: 160px;
-    left: 20px;
+    width: 14vw;
+    height: 32vh;
+    left: 2%;
 }
 
 .ground-decor.tree-right {
     background-image: url('Assets/arbol2.png');
-    width: 130px;
-    height: 139px;
-    right: 40px;
+    width: 12vw;
+    height: 28vh;
+    right: 5%;
 }
 
 .ground-decor.bush-right {
     background-image: url('Assets/arbusto2.png');
-    width: 119px;
-    height: 98px;
-    right: 60px;
+    width: 9vw;
+    height: 18vh;
+    right: 7%;
 }
 
 .ground-decor.bush-left {
     background-image: url('Assets/arbusto1.png');
-    width: 115px;
-    height: 74px;
-    left: 200px;
+    width: 9vw;
+    height: 14vh;
+    left: 23%;
 }
 
 /* MAPA DE NIVELES (Foto 1) */
@@ -267,9 +264,9 @@ body {
 
 .node-badge {
     position: absolute;
-    bottom: 100px;
-    left: 100px;
-    background: #c0ebd2; /* Consider making this a variable too */
+    top: 65%;
+    left: 18%;
+    background: #c0ebd2;
     border: 3px solid var(--color-border-dark);
     border-radius: 25px;
     padding: 5px 25px;
@@ -307,14 +304,15 @@ body {
     50% { filter: drop-shadow(0 0 8px rgba(255, 230, 120, 0.9)); }
 }
 
-.node-q1 { bottom: 180px; left: 220px; }
-.node-q2 { bottom: 80px; right: 350px; }
-.node-q3 { bottom: 150px; right: 200px; }
+/* Nodos sobre el camino en S */
+.node-q1 { top: 65%; right: 22%; }
+.node-q2 { top: 42%; left: 25%; }
+.node-q3 { top: 18%; left: 50%; }
 
 .mascot-end-node {
     position: absolute;
-    top: 90px;
-    right: 150px;
+    top: 15%;
+    right: 15%;
     display: flex;
     align-items: center;
 }
@@ -395,7 +393,7 @@ body {
 
 .situation-img {
     width: 100%;
-    height: 140px;
+    aspect-ratio: 16 / 9;
     object-fit: cover;
     border-radius: 10px;
 }
@@ -437,82 +435,102 @@ body {
 /* COLOREAR (Foto 2) */
 .draw-layout {
     display: flex;
-    padding: 20px;
-    gap: 20px;
+    flex-direction: row;
+    padding: 15px;
+    gap: 15px;
     width: 100%;
     height: calc(100% - 50px);
 }
 
 .canvas-card {
+    flex: 1;
     background: white;
-    border-radius: 20px;
-    padding: 10px;
+    border-radius: 15px;
+    padding: 0;
     border: 3px solid var(--color-border-dark);
     display: flex;
     justify-content: center;
     align-items: center;
+    overflow: hidden;
+    min-height: 0;
+    min-width: 0;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21' viewBox='0 0 21 21'%3E%3Crect x='9' y='0' width='3' height='21' fill='%23000000'/%3E%3Crect x='0' y='9' width='21' height='3' fill='%23000000'/%3E%3C/svg%3E") 10 10, crosshair;
 }
 
 #pixel-canvas {
     border-radius: 10px;
     background: #fff;
     image-rendering: pixelated;
-    cursor: crosshair;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21' viewBox='0 0 21 21'%3E%3Crect x='9' y='0' width='3' height='21' fill='%23000000'/%3E%3Crect x='0' y='9' width='21' height='3' fill='%23000000'/%3E%3C/svg%3E") 10 10, crosshair;
+    width: 100%;
+    height: 100%;
 }
 
-.draw-panel {
-    flex: 1;
-    color: var(--color-text-light);
+.draw-right-panel {
+    width: 28%;
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
-}
-
-.draw-panel h3 {
-    font-size: 1.8rem;
-    margin: 0 0 8px 0;
-    text-align: center;
-}
-
-.palette-container {
-    background: #c0ebd2;
-    border-radius: 15px;
-    border: 3px solid var(--color-border-dark);
-    padding: 8px;
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    gap: 5px;
-}
-
-.palette-btn {
-    width: 100%;
-    padding: 0 0 100% 0; /* Truco para hacer botones cuadrados responsivos */
-    height: 0;
-    border-radius: 5px;
-    border: 1px solid #000;
-    cursor: pointer;
-}
-
-.palette-btn.active {
-    outline: 3px solid yellow;
-    transform: scale(1.1);
+    gap: 12px;
 }
 
 .biography-card {
     background: rgba(255, 255, 255, 0.2);
-    border-radius: 15px;
-    padding: 15px;
-    margin-top: 15px;
-    font-size: 1.2rem;
-    line-height: 1.15;
+    border-radius: 12px;
+    padding: 15px 18px;
+    font-size: 1.5rem;
+    line-height: 1.25;
     position: relative;
+    color: var(--color-text-light);
+}
+
+.biography-card p {
+    margin: 0;
+    padding-right: 40px;
 }
 
 .mascot-mini-bio {
     width: 45px;
     position: absolute;
-    bottom: -10px;
-    right: 15px;
+    bottom: 8px;
+    right: 12px;
     image-rendering: pixelated;
+}
+
+.palette-section {
+    color: var(--color-text-light);
+    display: flex;
+    flex-direction: column;
+}
+
+.palette-section h3 {
+    font-size: 1.4rem;
+    margin: 0 0 6px 0;
+    text-align: center;
+}
+
+.palette-container {
+    background: #c0ebd2;
+    border-radius: 10px;
+    border: 2px solid var(--color-border-dark);
+    padding: 6px;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+}
+
+.palette-btn {
+    width: 100%;
+    padding: 0 0 100% 0;
+    height: 0;
+    border-radius: 4px;
+    border: 1px solid #000;
+    cursor: pointer;
+}
+
+.palette-btn.active {
+    outline: 2px solid yellow;
+    transform: scale(1.15);
 }
 
 /* MODAL DE RETROALIMENTACIÓN (reemplaza los alert() del navegador) */

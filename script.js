@@ -121,13 +121,20 @@ function initCanvas() {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
 
+    // Resize canvas to match its displayed size
+    const card = canvas.parentElement;
+    canvas.width = card.clientWidth;
+    canvas.height = card.clientHeight;
+
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     function drawPixel(e) {
         const rect = canvas.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const x = (e.clientX - rect.left) * scaleX;
+        const y = (e.clientY - rect.top) * scaleY;
         const pixelSize = 10;
 
         ctx.fillStyle = appState.draw.color;
@@ -222,11 +229,14 @@ function gameLoop() {
         const player = appState.player;
         let isMoving = false;
 
-        // Movimiento con límites de pantalla (850x520)
+        // Movimiento con límites de pantalla (dinámicos)
+        const container = document.getElementById('game-container');
+        const maxW = container.clientWidth;
+        const maxH = container.clientHeight;
         if (player.keys['up'] && player.y > 0) { player.y -= player.speed; isMoving = true; }
-        if (player.keys['down'] && player.y < 520 - 48) { player.y += player.speed; isMoving = true; }
+        if (player.keys['down'] && player.y < maxH - 48) { player.y += player.speed; isMoving = true; }
         if (player.keys['left'] && player.x > 0) { player.x -= player.speed; player.direction = 'left'; isMoving = true; }
-        if (player.keys['right'] && player.x < 850 - 48) { player.x += player.speed; player.direction = 'right'; isMoving = true; }
+        if (player.keys['right'] && player.x < maxW - 48) { player.x += player.speed; player.direction = 'right'; isMoving = true; }
 
         player.isMoving = isMoving;
 

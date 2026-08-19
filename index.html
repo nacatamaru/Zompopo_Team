@@ -23,6 +23,8 @@
             <div class="menu-buttons-vertical">
                 <button class="btn-pixel-pill" data-modality="primaria">Primaria</button>
                 <button class="btn-pixel-pill" data-modality="secundaria">Secundaria</button>
+                <!-- Botón real con redirección en JavaScript -->
+<button onclick="window.location.href='prueba.html'" class="boton">Ir a la Prueba</button>
             </div>
 
             <img src="Assets/Sprite-0002-frame0.png" class="mascot-center" alt="Judd">
@@ -89,12 +91,13 @@
                 <span class="logo-badge">logo</span>
                 <h2>NIVEL 2</h2>
                 <button class="btn-home-icon" data-target-screen="screen-map">🏠</button>
+                
             </header>
 
             <div class="trivia-layout">
                 <!-- Tarjeta de la Situación con Imagen -->
                 <div class="situation-box">
-                    <img src="Assets/foto_juego.png" class="situation-img" alt="Situación">
+                    <img src="Assets/mujer_ejemplo1.png" class="situation-img" alt="Situación">
                     <div class="situation-text">
                         <h3>¿Qué deberías hacer en esta situación?</h3>
                         <p>Una mujer está siendo acosada por un hombre. A pesar de que ella le ha pedido que se aleje, él continúa acercándose e intenta tocarla sin su consentimiento.</p>
@@ -128,21 +131,23 @@
             </header>
 
             <div class="draw-layout">
-                <!-- Canvas / Pixel Art Izquierda -->
+                <!-- Canvas principal - ocupa la mayor parte -->
                 <div class="canvas-card">
                     <canvas id="pixel-canvas" width="320" height="320"></canvas>
                 </div>
 
-                <!-- Panel Derecho: Paleta + Biografía -->
-                <div class="draw-panel">
-                    <h3>Paleta de colores</h3>
-                    <div class="palette-container">
-                        <!-- La paleta de 64 colores se generará aquí con JavaScript -->
-                    </div>
-
+                <!-- Panel derecho: Biografía arriba + Paleta abajo -->
+                <div class="draw-right-panel">
                     <div class="biography-card">
                         <p><strong>Josefa Toledo de Aguerri</strong> dedicó gran parte de su vida a la enseñanza y a la defensa de los derechos de las mujeres. Durante una época en la que las mujeres tenían pocas oportunidades de estudiar y participar en la vida pública, promovió cambios que permitieran una educación más accesible e inclusiva.</p>
                         <img src="Assets/Sprite-0002-frame0.png" class="mascot-mini-bio" alt="Juddenito">
+                    </div>
+
+                    <div class="palette-section">
+                        <h3>Paleta de colores</h3>
+                        <div class="palette-container">
+                            <!-- La paleta de 32 colores se generará aquí con JavaScript -->
+                        </div>
                     </div>
                 </div>
             </div>
