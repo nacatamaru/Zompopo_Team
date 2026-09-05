@@ -47,8 +47,11 @@
             <h1 class="pixel-title">¿Qué te gustaría hacer?</h1>
 
             <div class="activity-grid">
+                <!-- colorear -->
                 <button class="btn-pixel-pill" data-activity="colorear">Colorear</button>
+                <!-- ver videos -->
                 <button class="btn-pixel-pill" data-activity="videos">Ver Videos</button>
+                <!-- Hacer manualidades -->
                 <button class="btn-pixel-pill span-2" data-activity="manualidades">Hacer manualidades</button>
             </div>
 
@@ -59,7 +62,47 @@
             <div class="ground-block"></div>
         </section>
 
-        <!-- PASO 3: Mapa de Niveles (Foto 1) -->
+        <!-- ver videos: iconos del mapa sin acceso a niveles -->
+        <section id="screen-videos" class="screen map-bg">
+            <button class="btn-home-top" data-target-screen="screen-activity" aria-label="Volver al menú de actividades">🏠</button>
+            <div class="map-decor decor-tree-1"></div>
+            <div class="map-decor decor-tree-2"></div>
+            <div class="map-player-preview" aria-label="Juddenito" role="img">
+                <div class="player-sprite-img"></div>
+            </div>
+            <div class="road-path">
+                <button type="button" class="node-badge node-inicio">Inicio</button>
+                <div class="node-box node-q1" aria-disabled="true">?</div>
+                <div class="node-box node-q2" aria-disabled="true">?</div>
+                <div class="node-box node-q3" aria-disabled="true">?</div>
+                <div class="mascot-end-node">
+                    <img src="Assets/Sprite-0002-frame0.png" alt="Juddenito">
+                    <div class="speech-bubble">Proximamente...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hacer manualidades: iconos del mapa sin acceso a niveles -->
+        <section id="screen-manualidades" class="screen map-bg">
+            <button class="btn-home-top" data-target-screen="screen-activity" aria-label="Volver al menú de actividades">🏠</button>
+            <div class="map-decor decor-tree-1"></div>
+            <div class="map-decor decor-tree-2"></div>
+            <div class="map-player-preview" aria-label="Juddenito" role="img">
+                <div class="player-sprite-img"></div>
+            </div>
+            <div class="road-path">
+                <button type="button" class="node-badge node-inicio">Inicio</button>
+                <div class="node-box node-q1" aria-disabled="true">?</div>
+                <div class="node-box node-q2" aria-disabled="true">?</div>
+                <div class="node-box node-q3" aria-disabled="true">?</div>
+                <div class="mascot-end-node">
+                    <img src="Assets/Sprite-0002-frame0.png" alt="Juddenito">
+                    <div class="speech-bubble">Proximamente...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- colorear: mapa de niveles original -->
         <section id="screen-map" class="screen map-bg">
             <button class="btn-home-top" data-target-screen="screen-activity">🏠</button>
 
@@ -73,7 +116,7 @@
 
             <!-- Camino S-Curve -->
             <div class="road-path">
-                <div class="node-badge node-inicio" data-level="1">Inicio</div>
+                <button type="button" class="node-badge node-inicio">Inicio</button>
                 <div class="node-box node-q1" data-level="1">?</div>
                 <div class="node-box node-q2" data-level="2">?</div>
                 <div class="node-box node-q3" data-level="3">?</div>
@@ -82,6 +125,29 @@
                     <img src="Assets/Sprite-0002-frame0.png" alt="Juddenito">
                     <div class="speech-bubble">Proximamente...</div>
                 </div>
+            </div>
+        </section>
+
+        <!-- Inicio: información sobre la mujer nicaragüense de las actividades -->
+        <section id="screen-intro" class="screen dark-green-bg" aria-labelledby="intro-title">
+            <header class="level-bar">
+                <img src="Assets/Escudo.png" class="logo-badge" alt="Escudo">
+                <h2 id="intro-title">INICIO</h2>
+                <button id="intro-back" class="btn-home-icon" data-target-screen="screen-map" aria-label="Volver al mapa">🏠</button>
+            </header>
+            <div class="intro-layout">
+                <article class="biography-card intro-biography">
+                    <h3>Josefa Toledo de Aguerri</h3>
+                    <p>Josefa Toledo de Aguerri fue una educadora nicaragüense que dedicó su vida a la enseñanza y a la defensa de los derechos de las mujeres.</p>
+                    <h4>La educación como oportunidad</h4>
+                    <p>En una época en la que las mujeres tenían pocas oportunidades de estudiar y participar en la vida pública, promovió una educación más accesible e inclusiva.</p>
+                    <h4>¿Por qué recordamos su trabajo?</h4>
+                    <p>Su labor nos invita a valorar la educación y la igualdad de oportunidades. Todas las personas merecen aprender, expresar sus ideas y recibir un trato respetuoso.</p>
+                </article>
+                <aside class="intro-mascot">
+                    <img src="Assets/Sprite-0002-frame0.png" alt="Juddenito">
+                    <p>¡Conoce su historia y explora las actividades del mapa!</p>
+                </aside>
             </div>
         </section>
 
@@ -122,7 +188,7 @@
             </div>
         </section>
 
-        <!-- PASO 5: Colorear / Dibujo (Foto 2) -->
+        <!-- colorear: dibujo y paleta originales -->
         <section id="screen-draw" class="screen dark-green-bg">
             <header class="level-bar">
                 <span class="logo-badge">logo</span>

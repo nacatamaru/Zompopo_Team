@@ -11,7 +11,8 @@ const appState = {
     levels: {
         1: { type: 'draw', screen: 'screen-draw' },
         2: { type: 'trivia', screen: 'screen-trivia' },
-        3: { type: 'draw', screen: 'screen-draw' },
+        // colorear: nivel 3 con la imagen y la paleta de Assets/imagen.json.
+        3: { type: 'page', url: 'Prueba.html' },
     },
     // Añadido: Configuración del jugador
     player: {
@@ -27,7 +28,7 @@ const appState = {
         frameX: 0
     },
     collidedLevelNode: null,
-    mapInitialized: false,
+    activeMap: null,
     gameLoopId: null
 };
 
@@ -35,16 +36,22 @@ const appState = {
 // S C R E E N   N A V I G A T I O N
 // =================================================================
 function goToScreen(screenId) {
+    appState.player.keys = {};
+    appState.collidedLevelNode = null;
+    if (appState.activeMap) {
+        appState.activeMap.querySelectorAll('.highlight').forEach(node => node.classList.remove('highlight'));
+    }
+    appState.activeMap = null;
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     const screen = document.getElementById(screenId);
     if (screen) {
         screen.classList.add('active');
     }
 
-    // Si entramos al mapa y no se ha inicializado, lo arrancamos
-    if (screenId === 'screen-map' && !appState.mapInitialized) {
-        initMapScreen();
-        appState.mapInitialized = true;
+    // colorear / ver videos / Hacer manualidades: movimiento compartido.
+    if (screen && screen.classList.contains('map-bg')) {
+        appState.activeMap = screen;
+        initMapScreen(screen);
     }
 }
 
@@ -57,13 +64,42 @@ function selectModality(modality) {
 }
 
 function selectActivity(activity) {
+    const activityScreens = {
+        // colorear
+        colorear: 'screen-map',
+        // ver videos
+        videos: 'screen-videos',
+        // Hacer manualidades
+        manualidades: 'screen-manualidades',
+    };
+    const screenId = activityScreens[activity];
+    if (!screenId) return;
+
     appState.currentActivity = activity;
-    goToScreen('screen-map');
+    appState.player.keys = {};
+    appState.collidedLevelNode = null;
+    goToScreen(screenId);
+}
+
+function openIntroduction() {
+    if (!appState.activeMap) return;
+    document.getElementById('intro-back').dataset.targetScreen = appState.activeMap.id;
+    goToScreen('screen-intro');
 }
 
 function loadLevel(levelNum) {
+    // Solo colorear tiene destinos; los otros mapas conservan sus iconos.
+    if (!appState.activeMap || appState.activeMap.id !== 'screen-map') return;
     const level = appState.levels[levelNum];
     if (!level) return;
+
+    if (level.type === 'page') {
+        appState.player.keys = {};
+        const destination = new URL(level.url, window.location.href);
+        destination.searchParams.set('modality', appState.currentModality);
+        window.location.href = destination.href;
+        return;
+    }
 
     goToScreen(level.screen);
 
@@ -156,7 +192,12 @@ function initCanvas() {
 // P L A Y E R   M O V E M E N T   &   M A P   L O G I C
 // =================================================================
 function handlePlayerKeys(e) {
+    if (!appState.activeMap) return;
+
     const key = e.key.toLowerCase();
+    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
+        e.preventDefault();
+    }
     
     // Mapeo de teclas WASD y Flechas
     if (['w', 'arrowup'].includes(key)) appState.player.keys['up'] = (e.type === 'keydown');
@@ -166,6 +207,11 @@ function handlePlayerKeys(e) {
 
     // Interacción con niveles (Presionar Enter)
     if (e.type === 'keydown' && key === 'enter' && appState.collidedLevelNode) {
+        e.preventDefault();
+        if (appState.collidedLevelNode.classList.contains('node-inicio')) {
+            openIntroduction();
+            return;
+        }
         const level = appState.collidedLevelNode.dataset.level;
         loadLevel(parseInt(level, 10));
     }
@@ -201,7 +247,7 @@ function checkNodeCollision() {
     const playerRect = appState.player.element.getBoundingClientRect();
     let didCollide = false;
 
-    document.querySelectorAll('#screen-map .node-box, #screen-map .node-badge').forEach(node => {
+    appState.activeMap.querySelectorAll('.node-box, .node-badge').forEach(node => {
         const nodeRect = node.getBoundingClientRect();
         
         // Ajustamos la hitbox para que sea un poco más permisiva
@@ -224,8 +270,8 @@ function checkNodeCollision() {
 }
 
 function gameLoop() {
-    // Solo procesar físicas si estamos en la pantalla del mapa
-    if (document.getElementById('screen-map').classList.contains('active')) {
+    // Mover y animar al personaje en cualquiera de los tres mapas.
+    if (appState.activeMap) {
         const player = appState.player;
         let isMoving = false;
 
@@ -251,12 +297,30 @@ function gameLoop() {
     appState.gameLoopId = requestAnimationFrame(gameLoop);
 }
 
-function initMapScreen() {
-    appState.player.element = document.getElementById('player-sprite');
+function initMapScreen(screen) {
+    appState.player.element = screen.querySelector('#player-sprite, .map-player-preview');
     
     // Convertimos el img en un div con la clase del spritesheet de tu CSS
     appState.player.element.innerHTML = '<div class="player-sprite-img" style="width: 100%; height: 100%;"></div>';
     appState.player.spriteElement = appState.player.element.querySelector('.player-sprite-img');
+
+    // Aparecer a la derecha de Inicio; conservar la posición al volver al mapa.
+    const player = appState.player;
+    if (!player.element.style.left || !player.element.style.top) {
+        const startRect = screen.querySelector('.node-inicio').getBoundingClientRect();
+        const screenRect = screen.getBoundingClientRect();
+        player.x = startRect.right - screenRect.left + 12;
+        player.y = startRect.top - screenRect.top + (startRect.height - player.element.offsetHeight) / 2;
+    } else {
+        player.x = parseFloat(player.element.style.left);
+        player.y = parseFloat(player.element.style.top);
+    }
+    // Mantener al personaje dentro del mapa, también en pantallas pequeñas.
+    player.x = Math.max(0, Math.min(player.x, screen.clientWidth - player.element.offsetWidth));
+    player.y = Math.max(0, Math.min(player.y, screen.clientHeight - player.element.offsetHeight));
+    appState.player.isMoving = false;
+    appState.player.animationTimer = 0;
+    animatePlayer();
 
     // Posicionar al jugador
     appState.player.element.style.left = appState.player.x + 'px';
@@ -275,12 +339,20 @@ document.addEventListener('DOMContentLoaded', () => {
     // Generar la paleta de colores primero
     generatePalette();
 
-    // Iniciar la primera pantalla
-    goToScreen('screen-modality');
+    // Volver desde el nivel 3 al mapa de colorear, conservando la modalidad.
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('activity') === 'colorear') {
+        const modality = params.get('modality');
+        appState.currentModality = ['primaria', 'secundaria'].includes(modality) ? modality : '';
+        selectActivity('colorear');
+    } else {
+        goToScreen('screen-modality');
+    }
 
     // Escuchar teclado globalmente para el movimiento
     window.addEventListener('keydown', handlePlayerKeys);
     window.addEventListener('keyup', handlePlayerKeys);
+    window.addEventListener('blur', () => { appState.player.keys = {}; });
 
     // Selección de Modalidad
     document.querySelectorAll('#screen-modality .btn-pixel-pill').forEach(button => {
@@ -290,6 +362,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Selección de Actividad
     document.querySelectorAll('#screen-activity .btn-pixel-pill').forEach(button => {
         button.addEventListener('click', () => selectActivity(button.dataset.activity));
+    });
+
+    // Inicio: abrir la información con un clic o con el teclado.
+    document.querySelectorAll('.node-inicio').forEach(button => {
+        button.addEventListener('click', openIntroduction);
     });
 
     // Respuestas de Trivia

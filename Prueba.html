@@ -4,116 +4,109 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Juego de Colorear Pixel Art</title>
+    <link rel="stylesheet" href="style.css">
     <style>
-        body {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #e8eaed; /* Fondo similar al de la captura */
-            color: #333;
-            margin: 0;
-            padding: 40px 0;
-        }
-
-        /* Contenedor principal para darle sombra como en la imagen */
-        #game-container {
-            background: white;
-            padding: 20px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            border-radius: 8px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        /* Estilos del Canvas */
-        #grid-canvas {
-            background-color: #d1d5db; /* Fondo gris claro para los píxeles vacíos */
-            cursor: crosshair;
-        }
-
-        /* Paleta de colores */
-        #palette {
-            display: flex;
-            gap: 15px;
-            margin-top: 30px;
-            background: white;
-            padding: 15px 30px;
-            border-radius: 30px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-        }
-
-        .color-btn {
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            border: 4px solid transparent;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: bold;
-            color: white;
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.5); /* Para que el número se lea bien */
-            transition: transform 0.2s, border-color 0.2s;
-        }
-
-        .color-btn.selected {
-            transform: scale(1.15);
-            border-color: #333;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        /* colorear: apariencia compartida con la pantalla original */
+        .test-page #game-container { background: var(--color-ground-dark); height: 100dvh; }
+        .test-page .level-bar { flex-shrink: 0; }
+        .test-page .btn-home-icon { text-decoration: none; }
+        .test-page .draw-layout { min-height: 0; }
+        .test-page .canvas-card { display: block; overflow: auto; background: #d1d5db; }
+        #grid-canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; image-rendering: pixelated; }
+        .test-page .draw-right-panel { width: 320px; min-height: 0; }
+        .test-page .biography-card { padding: 16px; font-size: 1.3rem; }
+        .test-page .biography-card h3 { margin: 0 0 10px; font-size: 1.6rem; }
+        .test-page .biography-card p { padding-right: 40px; }
+        .test-page .palette-section { flex: 1; min-height: 0; }
+        #palette { grid-template-columns: repeat(6, minmax(0, 1fr)); overflow-y: auto; min-height: 0; padding: 10px; gap: 8px; }
+        .color-btn { min-width: 0; height: 38px; padding: 0; border-radius: 4px; border: 2px solid var(--color-border-dark); cursor: pointer; font-size: 1.15rem; color: white; text-shadow: 1px 1px 2px #000; }
+        .color-btn.selected { outline: 3px solid yellow; outline-offset: 1px; }
+        .color-btn:focus-visible, .test-page a:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+        .zoom-control { display: flex; flex-direction: column; gap: 5px; margin-top: 16px; }
+        .zoom-control input { width: 100%; accent-color: var(--color-button-primary); }
+        #load-status { padding: 12px; color: var(--color-text-dark); font-size: 1.3rem; }
+        @media (max-width: 700px) {
+            .test-page .draw-layout { flex-direction: column; overflow-y: auto; }
+            .test-page .canvas-card { flex: none; height: 58dvh; }
+            .test-page .draw-right-panel { width: 100%; flex-shrink: 0; }
+            #palette { max-height: 240px; grid-template-columns: repeat(auto-fit, minmax(38px, 1fr)); }
         }
     </style>
 </head>
-<body>
-
+<body class="test-page">
     <div id="game-container">
-        <!-- Lienzo donde se dibujará la matriz -->
-        <canvas id="grid-canvas"></canvas>
+        <section class="screen active dark-green-bg">
+            <header class="level-bar">
+                <img src="Assets/Escudo.png" class="logo-badge" alt="Escudo">
+                <h2>NIVEL 3</h2>
+                <a id="back-to-map" class="btn-home-icon" href="index.html?activity=colorear" aria-label="Volver al mapa de colorear">🏠</a>
+            </header>
+            <div class="draw-layout">
+                <div class="canvas-card">
+                    <p id="load-status" role="status">Cargando imagen…</p>
+                    <canvas id="grid-canvas" aria-label="Dibujo para colorear por números"></canvas>
+                </div>
+                <aside class="draw-right-panel">
+                    <div class="biography-card">
+                        <h3>¡Dale color!</h3>
+                        <p>Elige un color y pinta las casillas con ese número. Mantén presionado y arrastra para seguir pintando.</p>
+                        <label class="zoom-control" for="canvas-zoom">Tamaño del dibujo
+                            <input id="canvas-zoom" type="range" min="100" max="400" step="25" value="100">
+                        </label>
+                        <img src="Assets/Sprite-0002-frame0.png" class="mascot-mini-bio" alt="Juddenito">
+                    </div>
+                    <div class="palette-section">
+                        <h3>Paleta de colores</h3>
+                        <div id="palette" class="palette-container" aria-label="Colores disponibles"></div>
+                    </div>
+                </aside>
+            </div>
+        </section>
     </div>
-
-    <!-- Contenedor de la paleta de colores -->
-    <div id="palette"></div>
-
     <script>
+        // colorear: regresar al mapa de la misma modalidad.
+        const modality = new URLSearchParams(window.location.search).get('modality');
+        if (['primaria', 'secundaria'].includes(modality)) {
+            document.getElementById('back-to-map').href += '&modality=' + encodeURIComponent(modality);
+        }
+        async function startGame() {
         /* --- ESTADO DEL JUEGO --- */
         let selectedColorId = 1; // Color seleccionado por defecto
         let paintedPixels = {};  // Objeto para llevar el registro de qué píxeles ya se pintaron
 
         /* --- CONSTANTES --- */
-        const CELL_SIZE = 25; // Tamaño de cada píxel en el canvas
+        const CELL_SIZE = 12; // Imagen ampliada, con números por celda
         const GAP = 1;        // Espacio entre píxeles (líneas de la cuadrícula)
 
         /* --- DATOS DEL DIBUJO (MATRIZ) --- */
-        // 0 = vacío, 1 = Negro, 2 = Naranja, 3 = Blanco
-        const COLORS = {
-            1: '#111111', 
-            2: '#ff9800', 
-            3: '#ffffff'
-        };
-
-        const ART_MATRIX = [
-            [0,0,1,1,0,0,0,0,1,1,0,0],
-            [0,1,2,2,1,0,0,1,2,2,1,0],
-            [1,2,3,2,2,1,1,2,2,3,2,1],
-            [1,2,2,2,2,2,2,2,2,2,2,1],
-            [1,2,1,1,2,2,2,2,1,1,2,1],
-            [1,2,3,1,2,1,1,2,1,3,2,1],
-            [0,1,2,2,2,2,2,2,2,2,1,0],
-            [0,0,1,3,3,3,3,3,3,1,0,0],
-            [0,0,0,1,1,1,1,1,1,0,0,0]
-        ];
+        const response = await fetch('./Assets/imagen.json');
+        if (!response.ok) throw new Error(`No se pudo cargar la imagen (${response.status}).`);
+        const ART_DATA = await response.json();
+        const COLORS = ART_DATA.palette;
+        const ART_MATRIX = Array.from({length: ART_DATA.height}, () => Array(ART_DATA.width).fill(0));
+        ART_DATA.pixels.forEach(({color, x, y}) => {
+            ART_MATRIX[y][x] = Number(color);
+        });
+        selectedColorId = Number(Object.keys(COLORS)[0]);
+        const viewLeft = 0;
+        const viewTop = 0;
+        const viewRight = ART_DATA.width;
+        const viewBottom = ART_DATA.height;
 
         /* --- ELEMENTOS DEL DOM --- */
         const canvas = document.getElementById('grid-canvas');
         const ctx = canvas.getContext('2d');
         const paletteContainer = document.getElementById('palette');
+        document.getElementById('canvas-zoom').addEventListener('input', e => {
+            canvas.style.width = `${e.target.value}%`;
+        });
 
         const rows = ART_MATRIX.length;
         const cols = ART_MATRIX[0].length;
 
         // Ajustar el tamaño del canvas según la matriz
-        canvas.width = cols * (CELL_SIZE + GAP) - GAP;
-        canvas.height = rows * (CELL_SIZE + GAP) - GAP;
+        canvas.width = (viewRight - viewLeft) * (CELL_SIZE + GAP) - GAP;
+        canvas.height = (viewBottom - viewTop) * (CELL_SIZE + GAP) - GAP;
 
         /* --- FUNCIONES PRINCIPALES --- */
 
@@ -124,12 +117,17 @@
                 btn.className = 'color-btn';
                 btn.style.backgroundColor = COLORS[id];
                 btn.innerText = id;
+                btn.setAttribute('aria-label', 'Color ' + id);
+                btn.setAttribute('aria-pressed', Number(id) === selectedColorId);
                 
                 // Si el color es muy claro (como el blanco), cambiar texto a oscuro
-                if(COLORS[id] === '#ffffff') {
+                const hex = COLORS[id].slice(1);
+                const brightness = 0.299 * parseInt(hex.slice(0, 2), 16)
+                    + 0.587 * parseInt(hex.slice(2, 4), 16)
+                    + 0.114 * parseInt(hex.slice(4, 6), 16);
+                if (brightness > 180) {
                     btn.style.color = '#333';
                     btn.style.textShadow = 'none';
-                    btn.style.border = '1px solid #ccc';
                 }
 
                 if (parseInt(id) === selectedColorId) {
@@ -138,7 +136,11 @@
 
                 btn.onclick = () => {
                     selectedColorId = parseInt(id);
-                    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('selected'));
+                    document.querySelectorAll('.color-btn').forEach(b => {
+                        b.classList.remove('selected');
+                        b.setAttribute('aria-pressed', 'false');
+                    });
+                    btn.setAttribute('aria-pressed', 'true');
                     btn.classList.add('selected');
                 };
 
@@ -157,8 +159,8 @@
                     
                     // Solo procesamos celdas que tengan un color asignado (mayor a 0)
                     if (colorId > 0) {
-                        const x = c * (CELL_SIZE + GAP);
-                        const y = r * (CELL_SIZE + GAP);
+                        const x = (c - viewLeft) * (CELL_SIZE + GAP);
+                        const y = (r - viewTop) * (CELL_SIZE + GAP);
                         const pixelKey = `${r}-${c}`; // Identificador único para el píxel
 
                         // Si el píxel ya fue pintado por el usuario
@@ -173,7 +175,7 @@
 
                             // Dibujar el número en el centro
                             ctx.fillStyle = '#9ca3af'; // Color del número
-                            ctx.font = '12px Arial';
+                            ctx.font = '8px Arial';
                             ctx.textAlign = 'center';
                             ctx.textBaseline = 'middle';
                             ctx.fillText(colorId, x + CELL_SIZE / 2, y + CELL_SIZE / 2);
@@ -185,17 +187,18 @@
 
         /* --- EVENTOS DE INTERACCIÓN --- */
         
-        // Manejar el clic en el canvas
-        canvas.addEventListener('mousedown', (e) => {
-            // Obtener la posición del mouse relativa al canvas
+        let activePointer = null;
+        let lastCell = null;
+
+        function getCell(e) {
             const rect = canvas.getBoundingClientRect();
-            const mouseX = e.clientX - rect.left;
-            const mouseY = e.clientY - rect.top;
+            return {
+                c: Math.floor((e.clientX - rect.left) * canvas.width / rect.width / (CELL_SIZE + GAP)) + viewLeft,
+                r: Math.floor((e.clientY - rect.top) * canvas.height / rect.height / (CELL_SIZE + GAP)) + viewTop
+            };
+        }
 
-            // Calcular a qué fila y columna corresponde el clic
-            const c = Math.floor(mouseX / (CELL_SIZE + GAP));
-            const r = Math.floor(mouseY / (CELL_SIZE + GAP));
-
+        function paintCell(r, c) {
             // Validar que el clic esté dentro de los límites de la matriz
             if (r >= 0 && r < rows && c >= 0 && c < cols) {
                 const targetColorId = ART_MATRIX[r][c];
@@ -205,15 +208,61 @@
                 // seleccionado el color correcto, y si no está pintado ya.
                 if (targetColorId > 0 && targetColorId === selectedColorId && !paintedPixels[pixelKey]) {
                     paintedPixels[pixelKey] = true;
-                    drawGrid(); // Redibujar para mostrar el cambio
                 }
             }
+        }
+
+        function paintStroke(e) {
+            const cell = getCell(e);
+            const start = lastCell || cell;
+            // Rellenar el recorrido aunque el puntero se mueva rápido.
+            const steps = Math.max(Math.abs(cell.r - start.r), Math.abs(cell.c - start.c), 1);
+            for (let i = 0; i <= steps; i++) {
+                paintCell(Math.round(start.r + (cell.r - start.r) * i / steps),
+                    Math.round(start.c + (cell.c - start.c) * i / steps));
+            }
+            lastCell = cell;
+            drawGrid();
+        }
+
+        canvas.addEventListener('pointerdown', e => {
+            if (e.button !== 0 || activePointer !== null) return;
+            e.preventDefault();
+            activePointer = e.pointerId;
+            lastCell = null;
+            canvas.setPointerCapture(e.pointerId);
+            paintStroke(e);
         });
+        canvas.addEventListener('pointermove', e => {
+            if (e.pointerId === activePointer) paintStroke(e);
+        });
+        function stopDrawing(e) {
+            if (e.pointerId !== activePointer) return;
+            activePointer = null;
+            lastCell = null;
+            if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+        }
+        canvas.addEventListener('pointerup', e => {
+            if (e.pointerId === activePointer) paintStroke(e);
+            stopDrawing(e);
+        });
+        canvas.addEventListener('pointercancel', stopDrawing);
+        canvas.addEventListener('lostpointercapture', stopDrawing);
 
         /* --- INICIAR JUEGO --- */
         initPalette();
         drawGrid();
+        document.getElementById('load-status').hidden = true;
+        }
 
+        startGame().catch(error => {
+            const status = document.getElementById('load-status');
+            status.textContent = location.protocol === 'file:'
+                ? 'Abre esta página con un servidor local (por ejemplo, Live Server) para cargar Assets/imagen.json.'
+                : 'No se pudo cargar Assets/imagen.json. Revisa que el archivo exista y tenga el formato correcto.';
+            status.setAttribute('role', 'alert');
+            console.error(error);
+        });
     </script>
 </body>
 </html>

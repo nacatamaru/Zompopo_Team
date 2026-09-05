@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Conversor Imagen a Pixel Art JSON (64x64)</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #121212;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+    }
+    .panel {
+      background: #1e1e1e;
+      padding: 1.5rem;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: center;
+    }
+    canvas {
+      border: 2px solid #333;
+      image-rendering: pixelated;
+      background: repeating-conic-gradient(#252525 0% 25%, #181818 0% 50%) 50% / 16px 16px;
+    }
+    button {
+      padding: 0.6rem 1.2rem;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover { background: #2563eb; }
+    button:disabled { background: #555; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+  <h1>Conversor a Pixel Art (64x64)</h1>
+
+  <div class="panel">
+    <input type="file" id="fileInput" accept="image/*">
+    <canvas id="pixelCanvas" width="64" height="64" style="width: 256px; height: 256px;"></canvas>
+    <button id="downloadBtn" disabled>Descargar JSON</button>
+  </div>
+
+  <script>
+    const TARGET_SIZE = 64;
+    const fileInput = document.getElementById('fileInput');
+    const canvas = document.getElementById('pixelCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    let generatedJsonData = null;
+
+    // Cuantificación de color (agrupa valores en pasos de 32)
+    const COLOR_STEP = 32; 
+    function quantize(val) {
+      return Math.min(255, Math.round(val / COLOR_STEP) * COLOR_STEP);
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const img = new Image();
+      img.onload = () => {
+        // 1. Limpiar y dibujar la imagen reescalada a 64x64
+        ctx.clearRect(0, 0, TARGET_SIZE, TARGET_SIZE);
+        ctx.drawImage(img, 0, 0, TARGET_SIZE, TARGET_SIZE);
+
+        // 2. Extraer datos de píxeles
+        const imgData = ctx.getImageData(0, 0, TARGET_SIZE, TARGET_SIZE);
+        const data = imgData.data;
+
+        const paletteMap = new Map();
+        const palette = {};
+        let colorCounter = 1;
+        const pixels = [];
+
+        // 3. Procesar píxel por píxel
+        for (let y = 0; y < TARGET_SIZE; y++) {
+          for (let x = 0; x < TARGET_SIZE; x++) {
+            const idx = (y * TARGET_SIZE + x) * 4;
+            const a = data[idx + 3];
+
+            // Ignorar píxeles transparentes
+            if (a < 128) continue;
+
+            const r = quantize(data[idx]);
+            const g = quantize(data[idx + 1]);
+            const b = quantize(data[idx + 2]);
+
+            // Actualizar canvas visualmente
+            data[idx] = r;
+            data[idx + 1] = g;
+            data[idx + 2] = b;
+
+            const hex = rgbToHex(r, g, b);
+
+            if (!paletteMap.has(hex)) {
+              paletteMap.set(hex, colorCounter);
+              palette[colorCounter] = hex;
+              colorCounter++;
+            }
+
+            pixels.push({
+              x: x,
+              y: y,
+              color: paletteMap.get(hex)
+            });
+          }
+        }
+
+        // Redibujar la imagen cuantificada
+        ctx.putImageData(imgData, 0, 0);
+
+        // 4. Estructurar el JSON final
+        generatedJsonData = {
+          width: TARGET_SIZE,
+          height: TARGET_SIZE,
+          palette: palette,
+          totalPixels: pixels.length,
+          pixels: pixels
+        };
+
+        downloadBtn.disabled = false;
+      };
+
+      img.src = URL.createObjectURL(file);
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (!generatedJsonData) return;
+
+      const blob = new Blob([JSON.stringify(generatedJsonData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'pixel_art_64x64.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
