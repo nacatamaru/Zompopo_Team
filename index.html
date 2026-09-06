@@ -23,8 +23,7 @@
             <div class="menu-buttons-vertical">
                 <button class="btn-pixel-pill" data-modality="primaria">Primaria</button>
                 <button class="btn-pixel-pill" data-modality="secundaria">Secundaria</button>
-                <!-- Botón real con redirección en JavaScript -->
-<button onclick="window.location.href='prueba.html'" class="boton">Ir a la Prueba</button>
+                <button type="button" class="btn-pixel-pill" onclick="window.location.href='prueba.html'">Ir a la Prueba</button>
             </div>
 
             <img src="Assets/Sprite-0002-frame0.png" class="mascot-center" alt="Judd">
@@ -32,7 +31,8 @@
             <!-- Elementos decorativos del suelo -->
             <div class="ground-decor bush-left"></div>
             <div class="ground-decor tree-left"></div>
-            <div class="ground-decor log-right"></div>
+            <div class="ground-decor tree-right"></div>
+            <div class="ground-decor bush-right"></div>
             <div class="ground-block"></div>
         </section>
 
@@ -55,50 +55,59 @@
                 <button class="btn-pixel-pill span-2" data-activity="manualidades">Hacer manualidades</button>
             </div>
 
-            <img src="Assets/Sprite-0002-frame0.png" alt="Juddenito">
+            <img src="Assets/Sprite-0002-frame0.png" class="mascot-activity" alt="Juddenito">
 
             <div class="ground-decor tree-left"></div>
+            <div class="ground-decor bush-left"></div>
+            <div class="ground-decor tree-right"></div>
             <div class="ground-decor bush-right"></div>
             <div class="ground-block"></div>
         </section>
 
-        <!-- ver videos: iconos del mapa sin acceso a niveles -->
-        <section id="screen-videos" class="screen map-bg">
+        <!-- ver videos -->
+        <section id="screen-videos" class="screen gallery-screen sky-bg" aria-labelledby="videos-title">
             <button class="btn-home-top" data-target-screen="screen-activity" aria-label="Volver al menú de actividades">🏠</button>
-            <div class="map-decor decor-tree-1"></div>
-            <div class="map-decor decor-tree-2"></div>
-            <div class="map-player-preview" aria-label="Juddenito" role="img">
-                <div class="player-sprite-img"></div>
-            </div>
-            <div class="road-path">
-                <button type="button" class="node-badge node-inicio">Inicio</button>
-                <div class="node-box node-q1" aria-disabled="true">?</div>
-                <div class="node-box node-q2" aria-disabled="true">?</div>
-                <div class="node-box node-q3" aria-disabled="true">?</div>
-                <div class="mascot-end-node">
-                    <img src="Assets/Sprite-0002-frame0.png" alt="Juddenito">
-                    <div class="speech-bubble">Proximamente...</div>
-                </div>
+            <header class="gallery-header">
+                <p class="gallery-kicker">APRENDE Y COMPARTE</p>
+                <h2 id="videos-title">Videos con memoria y derechos</h2>
+                <p>Explora recursos sobre igualdad, educación y la participación de las mujeres.</p>
+            </header>
+            <div class="media-grid" aria-label="Galería de videos educativos">
+                <article class="media-card">
+                    <div class="media-frame"><iframe src="https://www.youtube-nocookie.com/embed/1g4P4H6l2fE" title="Video sobre igualdad de género" loading="lazy" allowfullscreen></iframe></div>
+                    <h3>Igualdad de género</h3><p>Una introducción para conversar sobre derechos y oportunidades.</p>
+                </article>
+                <article class="media-card">
+                    <div class="media-frame"><iframe src="https://www.youtube-nocookie.com/embed/XL1FvS1fXfI" title="Video sobre derechos de las mujeres" loading="lazy" allowfullscreen></iframe></div>
+                    <h3>Derechos de las mujeres</h3><p>Identifica acciones que fortalecen el respeto y la equidad.</p>
+                </article>
+                <article class="media-card media-card-link">
+                    <span aria-hidden="true">▶</span><h3>Investiga a Josefa Toledo de Aguerri</h3>
+                    <p>Usa la biografía del nivel Inicio para crear una línea del tiempo con tres aportes de su vida.</p>
+                </article>
             </div>
         </section>
 
-        <!-- Hacer manualidades: iconos del mapa sin acceso a niveles -->
-        <section id="screen-manualidades" class="screen map-bg">
+        <!-- Hacer manualidades -->
+        <section id="screen-manualidades" class="screen gallery-screen dark-green-bg" aria-labelledby="crafts-title">
             <button class="btn-home-top" data-target-screen="screen-activity" aria-label="Volver al menú de actividades">🏠</button>
-            <div class="map-decor decor-tree-1"></div>
-            <div class="map-decor decor-tree-2"></div>
-            <div class="map-player-preview" aria-label="Juddenito" role="img">
-                <div class="player-sprite-img"></div>
-            </div>
-            <div class="road-path">
-                <button type="button" class="node-badge node-inicio">Inicio</button>
-                <div class="node-box node-q1" aria-disabled="true">?</div>
-                <div class="node-box node-q2" aria-disabled="true">?</div>
-                <div class="node-box node-q3" aria-disabled="true">?</div>
-                <div class="mascot-end-node">
-                    <img src="Assets/Sprite-0002-frame0.png" alt="Juddenito">
-                    <div class="speech-bubble">Proximamente...</div>
-                </div>
+            <header class="gallery-header">
+                <p class="gallery-kicker">CREA Y REFLEXIONA</p>
+                <h2 id="crafts-title">Manualidades con propósito</h2>
+                <p>Actividades breves para expresar lo aprendido sobre dignidad y derechos.</p>
+            </header>
+            <div class="media-grid" aria-label="Galería de actividades educativas">
+                <article class="media-card">
+                    <div class="media-frame"><iframe src="https://www.youtube-nocookie.com/embed/54uJQqvR8i0" title="Manualidad: cartel por la igualdad" loading="lazy" allowfullscreen></iframe></div>
+                    <h3>Cartel por la igualdad</h3><p>Diseña un mensaje sobre el derecho a estudiar y participar.</p>
+                </article>
+                <article class="media-card">
+                    <div class="media-frame"><iframe src="https://www.youtube-nocookie.com/embed/1AT7gU0bYw8" title="Manualidad: línea del tiempo" loading="lazy" allowfullscreen></iframe></div>
+                    <h3>Línea del tiempo</h3><p>Representa los momentos y logros que quieras recordar.</p>
+                </article>
+                <article class="media-card media-card-link">
+                    <span aria-hidden="true">✦</span><h3>Mi compromiso</h3><p>Escribe o dibuja una acción para tratar a todas las personas con respeto.</p>
+                </article>
             </div>
         </section>
 
@@ -106,9 +115,10 @@
         <section id="screen-map" class="screen map-bg">
             <button class="btn-home-top" data-target-screen="screen-activity">🏠</button>
 
-            <!-- Decoraciones del mapa -->
-            <div class="map-decor decor-tree-1"></div>
-            <div class="map-decor decor-tree-2"></div>
+            <!-- Decoraciones del mapa, fuera del sendero jugable. -->
+            <div class="map-scenery map-tree-left" aria-hidden="true"></div>
+            <div class="map-scenery map-tree-right" aria-hidden="true"></div>
+            <div class="map-scenery map-bush-left" aria-hidden="true"></div>
 
             <div id="player-sprite">
                 <img src="Assets/Sprite-0002-frame0.png" alt="Player">
@@ -122,7 +132,6 @@
                 <div class="node-box node-q3" data-level="3">?</div>
                 
                 <div class="mascot-end-node">
-                    <img src="Assets/Sprite-0002-frame0.png" alt="Juddenito">
                     <div class="speech-bubble">Proximamente...</div>
                 </div>
             </div>
@@ -154,8 +163,8 @@
         <!-- PASO 4: Trivia (Foto 4) -->
         <section id="screen-trivia" class="screen dark-green-bg">
             <header class="level-bar">
-                <span class="logo-badge">logo</span>
-                <h2>NIVEL 2</h2>
+                <img src="Assets/Escudo.png" class="logo-badge" alt="Escudo">
+                <h2>NIVEL 2 · DECIDE CON RESPETO</h2>
                 <button class="btn-home-icon" data-target-screen="screen-map">🏠</button>
                 
             </header>
@@ -163,7 +172,7 @@
             <div class="trivia-layout">
                 <!-- Tarjeta de la Situación con Imagen -->
                 <div class="situation-box">
-                    <img src="Assets/mujer_ejemplo1.png" class="situation-img" alt="Situación">
+                    <img src="Assets/acoso-en-las-calles.jpg" class="situation-img" alt="Una mujer es acosada en la calle por un hombre">
                     <div class="situation-text">
                         <h3>¿Qué deberías hacer en esta situación?</h3>
                         <p>Una mujer está siendo acosada por un hombre. A pesar de que ella le ha pedido que se aleje, él continúa acercándose e intenta tocarla sin su consentimiento.</p>
@@ -191,15 +200,19 @@
         <!-- colorear: dibujo y paleta originales -->
         <section id="screen-draw" class="screen dark-green-bg">
             <header class="level-bar">
-                <span class="logo-badge">logo</span>
-                <h2>NIVEL 3</h2>
+                <img src="Assets/Escudo.png" class="logo-badge" alt="Escudo">
+                <h2>NIVEL 1 · RETRATO DE JOSEFA</h2>
                 <button class="btn-home-icon" data-target-screen="screen-map">🏠</button>
             </header>
 
             <div class="draw-layout">
-                <!-- Canvas principal - ocupa la mayor parte -->
+                <!-- Pizarra libre: no hay números ni cuadrícula; la referencia queda aparte. -->
                 <div class="canvas-card">
-                    <canvas id="pixel-canvas" width="320" height="320"></canvas>
+                    <figure class="josefa-reference-card josefa-reference-corner">
+                        <img src="Assets/mujer_ejemplo1.png" alt="Referencia pixel-art de Josefa Toledo de Aguerri">
+                        <figcaption>Referencia: Josefa</figcaption>
+                    </figure>
+                    <canvas id="pixel-canvas" width="64" height="64" aria-label="Pizarra libre para dibujar el retrato de Josefa Toledo de Aguerri"></canvas>
                 </div>
 
                 <!-- Panel derecho: Biografía arriba + Paleta abajo -->
@@ -211,15 +224,29 @@
 
                     <div class="palette-section">
                         <h3>Paleta de colores</h3>
+                        <label class="brush-control" for="draw-brush-size">Tamaño del pincel
+                            <input id="draw-brush-size" type="range" min="1" max="5" value="1">
+                        </label>
                         <div class="palette-container">
-                            <!-- La paleta de 32 colores se generará aquí con JavaScript -->
+                            <!-- Colores del retrato de referencia. -->
                         </div>
+                        <button id="draw-evaluate" class="btn-pixel-pill draw-evaluate" type="button">Evaluar dibujo de Josefa</button>
+                        <button id="draw-clear" class="btn-pixel-secondary" type="button">Limpiar pizarra</button>
                     </div>
                 </div>
             </div>
         </section>
 
+        <div id="draw-feedback" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="draw-feedback-title">
+            <div class="modal-box">
+                <div id="draw-trophy" class="draw-trophy" hidden aria-hidden="true">🏆</div>
+                <p id="draw-feedback-title"></p>
+                <button id="draw-feedback-close" class="btn-pixel-pill" type="button">Continuar</button>
+            </div>
+        </div>
+
     </div>
+    <button id="audio-toggle" class="audio-toggle" type="button" aria-label="Activar música" aria-pressed="false">🔇</button>
 
     <script src="script.js"></script>
 </body>

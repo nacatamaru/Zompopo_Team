@@ -25,6 +25,14 @@
         .zoom-control { display: flex; flex-direction: column; gap: 5px; margin-top: 16px; }
         .zoom-control input { width: 100%; accent-color: var(--color-button-primary); }
         #load-status { padding: 12px; color: var(--color-text-dark); font-size: 1.3rem; }
+        .evaluate-art { width: 100%; margin-top: 10px; padding: 10px 12px; font-size: 1.35rem; }
+        .art-modal[hidden] { display: none; }
+        .art-modal { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: rgba(10, 18, 12, .72); padding: 20px; }
+        .art-modal-card { width: min(430px, 100%); padding: 28px; text-align: center; color: var(--color-text-dark); background: #eef5e8; border: 5px solid var(--color-border-dark); box-shadow: 8px 8px 0 #18271b; }
+        .art-modal-card h2 { font-size: 2.3rem; margin: 0 0 8px; } .art-modal-card p { font-size: 1.45rem; margin: 0 0 20px; line-height: 1.1; }
+        .pixel-trophy { font-size: 4rem; animation: trophy-bounce .7s steps(2, end) infinite; } .pixel-trophy[hidden] { display: none; }
+        .art-modal.is-success .art-modal-card { background: #fff5a6; border-color: #a06a11; }
+        @keyframes trophy-bounce { 50% { transform: translateY(-8px) scale(1.12); } }
         @media (max-width: 700px) {
             .test-page .draw-layout { flex-direction: column; overflow-y: auto; }
             .test-page .canvas-card { flex: none; height: 58dvh; }
@@ -58,10 +66,19 @@
                     <div class="palette-section">
                         <h3>Paleta de colores</h3>
                         <div id="palette" class="palette-container" aria-label="Colores disponibles"></div>
+                        <button id="evaluate-art" class="btn-pixel-pill evaluate-art" type="button">Evaluar dibujo</button>
                     </div>
                 </aside>
             </div>
         </section>
+    </div>
+    <div id="art-feedback" class="art-modal" role="dialog" aria-modal="true" aria-labelledby="art-feedback-title" hidden>
+        <div class="art-modal-card">
+            <div id="art-feedback-trophy" class="pixel-trophy" aria-hidden="true">🏆</div>
+            <h2 id="art-feedback-title">¡Sigue creando!</h2>
+            <p id="art-feedback-message"></p>
+            <button id="art-feedback-close" class="btn-pixel-pill" type="button">Continuar</button>
+        </div>
     </div>
     <script>
         // colorear: regresar al mapa de la misma modalidad.
@@ -72,7 +89,9 @@
         async function startGame() {
         /* --- ESTADO DEL JUEGO --- */
         let selectedColorId = 1; // Color seleccionado por defecto
-        let paintedPixels = {};  // Objeto para llevar el registro de qué píxeles ya se pintaron
+        const paintedPixels = Object.create(null); // { "fila-columna": idColorElegido }
+        const errorPixels = new Set();
+        let blinkErrors = false;
 
         /* --- CONSTANTES --- */
         const CELL_SIZE = 12; // Imagen ampliada, con números por celda
@@ -163,12 +182,18 @@
                         const y = (r - viewTop) * (CELL_SIZE + GAP);
                         const pixelKey = `${r}-${c}`; // Identificador único para el píxel
 
-                        // Si el píxel ya fue pintado por el usuario
-                        if (paintedPixels[pixelKey]) {
-                            ctx.fillStyle = COLORS[colorId];
+                        // El orden importa: el parpadeo de error tiene prioridad,
+                        // luego se conserva el color que eligió la persona y sólo
+                        // al final se dibuja el número de una casilla vacía.
+                        if (blinkErrors && errorPixels.has(pixelKey)) {
+                            ctx.fillStyle = 'rgba(210, 57, 57, .72)';
                             ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
-                        } 
-                        // Si no está pintado, mostrar el fondo gris con el número
+                        }
+                        else if (paintedPixels[pixelKey] !== undefined) {
+                            ctx.fillStyle = COLORS[paintedPixels[pixelKey]];
+                            ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
+                        }
+                        // Si no está pintado, mostrar el fondo gris con el número.
                         else {
                             ctx.fillStyle = '#e5e7eb'; // Color de la celda vacía
                             ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
@@ -204,10 +229,10 @@
                 const targetColorId = ART_MATRIX[r][c];
                 const pixelKey = `${r}-${c}`;
 
-                // Solo pintamos si el píxel necesita un color, si el usuario tiene
-                // seleccionado el color correcto, y si no está pintado ya.
-                if (targetColorId > 0 && targetColorId === selectedColorId && !paintedPixels[pixelKey]) {
-                    paintedPixels[pixelKey] = true;
+                // Se guarda el color real elegido; la comprobación se hace al evaluar.
+                if (targetColorId > 0) {
+                    paintedPixels[pixelKey] = selectedColorId;
+                    errorPixels.delete(pixelKey);
                 }
             }
         }
@@ -225,29 +250,79 @@
             drawGrid();
         }
 
-        canvas.addEventListener('pointerdown', e => {
-            if (e.button !== 0 || activePointer !== null) return;
+        function beginDrawing(e) {
+            if (activePointer !== null || e.isPrimary === false
+                || (e.pointerType === 'mouse' && e.button !== 0)) return;
             e.preventDefault();
             activePointer = e.pointerId;
             lastCell = null;
-            canvas.setPointerCapture(e.pointerId);
+            if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
             paintStroke(e);
-        });
-        canvas.addEventListener('pointermove', e => {
-            if (e.pointerId === activePointer) paintStroke(e);
-        });
+        }
+
+        function moveDrawing(e) {
+            if (e.pointerId !== activePointer) return;
+            e.preventDefault();
+            paintStroke(e);
+        }
+
         function stopDrawing(e) {
             if (e.pointerId !== activePointer) return;
+            e.preventDefault();
+            if (canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+                canvas.releasePointerCapture(e.pointerId);
+            }
             activePointer = null;
             lastCell = null;
-            if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
         }
-        canvas.addEventListener('pointerup', e => {
+
+        function finishDrawing(e) {
             if (e.pointerId === activePointer) paintStroke(e);
             stopDrawing(e);
-        });
+        }
+
+        canvas.addEventListener('pointerdown', beginDrawing);
+        canvas.addEventListener('pointermove', moveDrawing);
+        canvas.addEventListener('pointerup', finishDrawing);
         canvas.addEventListener('pointercancel', stopDrawing);
         canvas.addEventListener('lostpointercapture', stopDrawing);
+
+        function flashErrors() {
+            let flashes = 0;
+            const interval = setInterval(() => {
+                blinkErrors = !blinkErrors;
+                drawGrid();
+                if (++flashes === 6) { clearInterval(interval); blinkErrors = false; drawGrid(); }
+            }, 180);
+        }
+
+        function showFeedback(title, message, success) {
+            const modal = document.getElementById('art-feedback');
+            document.getElementById('art-feedback-title').textContent = title;
+            document.getElementById('art-feedback-message').textContent = message;
+            document.getElementById('art-feedback-trophy').hidden = !success;
+            modal.classList.toggle('is-success', success);
+            modal.hidden = false;
+            document.getElementById('art-feedback-close').focus();
+        }
+
+        function evaluateArtwork() {
+            let total = 0, correct = 0;
+            errorPixels.clear();
+            for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+                const target = ART_MATRIX[r][c];
+                if (!target) continue;
+                total++;
+                const key = `${r}-${c}`;
+                if (paintedPixels[key] === target) correct++;
+                else errorPixels.add(key);
+            }
+            const accuracy = Math.round((correct / total) * 100);
+            if (correct === total) showFeedback('¡Obra terminada!', '¡100% correcto! Tu dibujo celebra el aprendizaje y la igualdad.', true);
+            else { flashErrors(); showFeedback('¡Sigue intentando!', `Llevas ${accuracy}% correcto. Las casillas que faltan o tienen otro color parpadearon en rojo.`, false); }
+        }
+        document.getElementById('evaluate-art').addEventListener('click', evaluateArtwork);
+        document.getElementById('art-feedback-close').addEventListener('click', () => document.getElementById('art-feedback').hidden = true);
 
         /* --- INICIAR JUEGO --- */
         initPalette();
